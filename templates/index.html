@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chat-container {
+            width: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .chat-box {
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .user-msg {
+            text-align: right;
+            margin: 10px;
+        }
+
+        .bot-msg {
+            text-align: left;
+            margin: 10px;
+        }
+
+        .msg {
+            display: inline-block;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+        }
+
+        .user-msg .msg {
+            background: #007bff;
+            color: white;
+        }
+
+        .bot-msg .msg {
+            background: #f1f1f1;
+        }
+
+        .input-area {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">🤖 AI Study Assistant</div>
+
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="input-area">
+        <input id="question" type="text" placeholder="Ask about Python, AI, Math...">
+        <button onclick="ask()">Send</button>
+    </div>
+</div>
+
+<script>
+    function addMessage(message, type) {
+        let chatBox = document.getElementById("chat-box");
+
+        let msgDiv = document.createElement("div");
+        msgDiv.className = type + "-msg";
+
+        let msg = document.createElement("div");
+        msg.className = "msg";
+        msg.innerText = message;
+
+        msgDiv.appendChild(msg);
+        chatBox.appendChild(msgDiv);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function ask() {
+        let q = document.getElementById("question").value;
+
+        if (q.trim() === "") return;
+
+        addMessage(q, "user");
+
+        // Show typing message
+        addMessage("🤖 Typing...", "bot");
+
+        fetch("/ask", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({question: q})
+        })
+        .then(res => res.json())
+        .then(data => {
+            setTimeout(() => {
+                let chatBox = document.getElementById("chat-box");
+                chatBox.lastChild.remove(); // remove "Typing..."
+                addMessage(data.answer, "bot");
+            }, 800); // delay so typing is visible
+        });
+
+        document.getElementById("question").value = "";
+    }
+
+    // Press Enter to send
+    document.getElementById("question").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            ask();
+        }
+    });
+</script>
+
+</body>
+</html>
